@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guion — Expositores</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0c0e;--bg2:#111114;--bg3:#16161a;--bg4:#1c1c22;
+  --border:#2a2a35;--border2:#38384a;
+  --text:#e8e6f0;--text2:#9896b0;--text3:#5c5a72;
+  --p1:#6c8ff5;--p1b:#3d5acc;--p1soft:rgba(108,143,245,.1);--p1border:rgba(108,143,245,.25);
+  --p2:#52c97a;--p2b:#2d8a52;--p2soft:rgba(82,201,122,.08);--p2border:rgba(82,201,122,.22);
+  --accent:#f0c040;--accent2:rgba(240,192,64,.12);--accent-border:rgba(240,192,64,.3);
+  --action:#ff7a45;--action-soft:rgba(255,122,69,.1);
+  --r:8px;--r2:12px;
+  --font-mono:'JetBrains Mono',monospace;
+  --font-ui:'Inter',sans-serif;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-ui);min-height:100vh;line-height:1.6}
+
+/* ─── TOPBAR ─── */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(12,12,14,.97);border-bottom:1px solid var(--border);height:52px;display:flex;align-items:center;gap:0;padding:0}
+.tb-section{height:100%;display:flex;align-items:center;padding:0 1.2rem;gap:.6rem;cursor:pointer;border-right:1px solid var(--border);transition:background .2s;font-size:.82rem;font-weight:500;color:var(--text2);letter-spacing:.01em;white-space:nowrap;flex-shrink:0}
+.tb-section:hover{background:var(--bg3)}
+.tb-section.p1-active{background:var(--p1soft);color:var(--p1);border-bottom:2px solid var(--p1)}
+.tb-section.p2-active{background:var(--p2soft);color:var(--p2);border-bottom:2px solid var(--p2)}
+.tb-section.active{background:var(--bg3);color:var(--text)}
+.tb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-p1{background:var(--p1)}
+.dot-p2{background:var(--p2)}
+.dot-both{background:linear-gradient(135deg,var(--p1),var(--p2))}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px;padding:0 1rem;flex-shrink:0}
+.tb-btn{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:5px 12px;font-size:.75rem;font-weight:600;color:var(--text2);cursor:pointer;transition:all .2s;font-family:var(--font-ui);letter-spacing:.03em;text-transform:uppercase}
+.tb-btn:hover{border-color:var(--border2);color:var(--text);background:var(--bg4)}
+.tb-btn.on{background:var(--accent2);border-color:var(--accent-border);color:var(--accent)}
+.tb-timer{font-family:var(--font-mono);font-size:.9rem;font-weight:700;color:var(--accent);min-width:48px;text-align:center;letter-spacing:.04em}
+.tb-timer.warn{color:#ff7a45;animation:blink .8s step-end infinite}
+@keyframes blink{50%{opacity:.3}}
+
+/* ─── SIDEBAR ─── */
+.layout{display:flex;padding-top:52px;min-height:100vh}
+.sidebar{width:220px;flex-shrink:0;position:fixed;top:52px;bottom:0;left:0;background:var(--bg2);border-right:1px solid var(--border);overflow-y:auto;padding:.8rem 0}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.sb-label{font-size:.65rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--text3);padding:.6rem 1.2rem .3rem;display:block}
+.sb-item{display:flex;align-items:center;gap:.7rem;padding:.55rem 1.2rem;cursor:pointer;transition:background .15s;text-decoration:none;border-left:2px solid transparent}
+.sb-item:hover{background:var(--bg3)}
+.sb-item.active{background:var(--bg3);border-left-color:var(--p1)}
+.sb-item.active.p2{border-left-color:var(--p2)}
+.sb-num{font-family:var(--font-mono);font-size:.72rem;color:var(--text3);min-width:20px}
+.sb-title{font-size:.8rem;color:var(--text2);line-height:1.3}
+.sb-item.active .sb-title{color:var(--text)}
+.sb-badge{font-size:.65rem;font-weight:700;padding:1px 6px;border-radius:3px;margin-left:auto;flex-shrink:0}
+.b-p1{background:var(--p1soft);color:var(--p1);border:1px solid var(--p1border)}
+.b-p2{background:var(--p2soft);color:var(--p2);border:1px solid var(--p2border)}
+.sb-divider{height:1px;background:var(--border);margin:.5rem 1.2rem}
+
+/* ─── MAIN ─── */
+.main{margin-left:220px;flex:1;padding:2rem 2.5rem 5rem;max-width:900px}
+
+/* ─── SECTION BLOCK ─── */
+.section-block{margin-bottom:3.5rem;scroll-margin-top:72px}
+.sec-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.4rem;padding-bottom:.9rem;border-bottom:1px solid var(--border)}
+.sec-num{font-family:var(--font-mono);font-size:.75rem;color:var(--text3);font-weight:500;min-width:28px}
+.sec-title{font-size:1.15rem;font-weight:700;color:var(--text);letter-spacing:-.01em}
+.sec-who{font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:4px;letter-spacing:.04em;text-transform:uppercase;flex-shrink:0}
+.who-p1{background:var(--p1soft);color:var(--p1);border:1px solid var(--p1border)}
+.who-p2{background:var(--p2soft);color:var(--p2);border:1px solid var(--p2border)}
+.who-both{background:rgba(108,143,245,.06);color:var(--text2);border:1px solid var(--border2)}
+.sec-time{font-family:var(--font-mono);font-size:.72rem;color:var(--text3);margin-left:auto;flex-shrink:0}
+
+/* ─── SPEECH BLOCK ─── */
+.speech{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:1.5rem 1.8rem;margin-bottom:1rem;position:relative;transition:border-color .2s}
+.speech.p1{border-left:3px solid var(--p1)}
+.speech.p2{border-left:3px solid var(--p2)}
+.speech:hover{border-color:var(--border2)}
+.speech-who{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem}
+.speech-who.c1{color:var(--p1)}
+.speech-who.c2{color:var(--p2)}
+.speech-who::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.speech p{font-size:1.05rem;color:var(--text);line-height:1.8;margin-bottom:.7rem;font-weight:300}
+.speech p:last-child{margin-bottom:0}
+.speech p em{color:var(--accent);font-style:normal;font-weight:500}
+.speech p strong{color:var(--text);font-weight:600}
+
+/* ─── ACTION BOX ─── */
+.action{display:flex;align-items:flex-start;gap:.8rem;background:var(--action-soft);border:1px solid rgba(255,122,69,.2);border-radius:var(--r);padding:.9rem 1.2rem;margin:.8rem 0;font-size:.88rem;color:#ffb899;line-height:1.5}
+.action-icon{font-size:1rem;flex-shrink:0;margin-top:.05rem}
+
+/* ─── TIP BOX ─── */
+.tip{display:flex;align-items:flex-start;gap:.8rem;background:rgba(108,143,245,.06);border:1px solid var(--p1border);border-radius:var(--r);padding:.9rem 1.2rem;margin:.8rem 0;font-size:.86rem;color:var(--text2);line-height:1.5}
+.tip-icon{font-size:1rem;flex-shrink:0;margin-top:.05rem;color:var(--p1)}
+
+/* ─── TRANSITION CARD ─── */
+.transition-card{background:var(--bg4);border:1px solid var(--border2);border-radius:var(--r2);padding:1.2rem 1.6rem;margin:1.5rem 0;display:flex;align-items:center;gap:1rem}
+.tc-arrow{font-size:1.4rem;color:var(--accent);flex-shrink:0}
+.tc-text{font-size:.9rem;color:var(--text2);line-height:1.5}
+.tc-text strong{color:var(--text);font-weight:600}
+
+/* ─── TIMER BAR ─── */
+.timer-bar{display:flex;align-items:center;gap:10px;background:var(--bg4);border:1px solid var(--border);border-radius:var(--r);padding:.7rem 1.2rem;margin-bottom:1.2rem}
+.tbar-label{font-size:.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;font-weight:500}
+.tbar-time{font-family:var(--font-mono);font-size:.85rem;color:var(--accent);font-weight:700;margin-left:auto}
+
+/* ─── FOCUS MODE ─── */
+body.focus-mode .sidebar{display:none}
+body.focus-mode .main{margin-left:0;max-width:760px;margin-left:auto;margin-right:auto;padding:2rem 3rem 5rem}
+body.focus-mode .topbar .tb-section:not(.tb-right *){display:none}
+body.focus-mode .topbar{justify-content:center}
+body.focus-mode .topbar .tb-right{position:absolute;right:0}
+
+/* ─── FONT SIZE ─── */
+body.font-lg .speech p{font-size:1.25rem}
+body.font-xl .speech p{font-size:1.5rem;line-height:1.9}
+
+/* ─── HIGHLIGHT CURRENT ─── */
+.section-block.current .sec-header{border-bottom-color:var(--p1)}
+.section-block.current-p2 .sec-header{border-bottom-color:var(--p2)}
+
+/* ─── PROGRESS FOOTER ─── */
+.progress-foot{position:fixed;bottom:0;left:220px;right:0;height:40px;background:rgba(12,12,14,.97);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 1.5rem;gap:1rem;z-index:99;transition:left .3s}
+body.focus-mode .progress-foot{left:0}
+.pf-bar{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.pf-fill{height:100%;background:linear-gradient(90deg,var(--p1),var(--p2));width:0%;transition:width .4s ease;border-radius:2px}
+.pf-label{font-size:.72rem;color:var(--text3);font-family:var(--font-mono);white-space:nowrap}
+.pf-section{font-size:.75rem;color:var(--text2);font-weight:500;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media(max-width:700px){
+  .sidebar{display:none}
+  .main{margin-left:0;padding:1.5rem 1.2rem 5rem}
+  .progress-foot{left:0}
+  .speech p{font-size:1.1rem}
+  body.font-lg .speech p{font-size:1.3rem}
+  body.font-xl .speech p{font-size:1.5rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ─── TOPBAR ─── -->
+<div class="topbar">
+  <div class="tb-section p1-active" onclick="filterBy('p1')" id="tab-p1">
+    <span class="tb-dot dot-p1"></span> Persona 1
+  </div>
+  <div class="tb-section p2-active" onclick="filterBy('p2')" id="tab-p2">
+    <span class="tb-dot dot-p2"></span> Persona 2
+  </div>
+  <div class="tb-section active" onclick="filterBy('all')" id="tab-all">
+    <span class="tb-dot dot-both"></span> Todo
+  </div>
+  <div class="tb-right">
+    <button class="tb-btn" onclick="changeFontSize()" id="btn-font">Aa</button>
+    <button class="tb-btn" onclick="toggleFocus()" id="btn-focus">Foco</button>
+    <button class="tb-btn" onclick="toggleTimer()" id="btn-timer">&#9654; Timer</button>
+    <span class="tb-timer" id="timer">5:00</span>
+  </div>
+</div>
+
+<!-- ─── SIDEBAR ─── -->
+<div class="sidebar">
+  <span class="sb-label">Secciones</span>
+  <a class="sb-item active" onclick="scrollTo('s1')" href="#">
+    <span class="sb-num">01</span>
+    <span class="sb-title">Portada — Apertura</span>
+    <span class="sb-badge b-p1">P1</span>
+  </a>
+  <a class="sb-item" onclick="scrollTo('s2')" href="#">
+    <span class="sb-num">02</span>
+    <span class="sb-title">Encuesta apertura</span>
+    <span class="sb-badge b-p1">P1</span>
+  </a>
+  <a class="sb-item" onclick="scrollTo('s3')" href="#">
+    <span class="sb-num">03</span>
+    <span class="sb-title">La tesis</span>
+    <span class="sb-badge b-p1">P1</span>
+  </a>
+  <a class="sb-item" onclick="scrollTo('s4')" href="#">
+    <span class="sb-num">04</span>
+    <span class="sb-title">Tres incendios</span>
+    <span class="sb-badge b-p1">P1</span>
+  </a>
+  <div class="sb-divider"></div>
+  <a class="sb-item p2" onclick="scrollTo('s5')" href="#">
+    <span class="sb-num">05</span>
+    <span class="sb-title">El lenguaje</span>
+    <span class="sb-badge b-p2">P2</span>
+  </a>
+  <a class="sb-item p2" onclick="scrollTo('s6')" href="#">
+    <span class="sb-num">06</span>
+    <span class="sb-title">Los datos</span>
+    <span class="sb-badge b-p2">P2</span>
+  </a>
+  <a class="sb-item p2" onclick="scrollTo('s7')" href="#">
+    <span class="sb-num">07</span>
+    <span class="sb-title">Reflexión</span>
+    <span class="sb-badge b-p2">P2</span>
+  </a>
+  <a class="sb-item p2" onclick="scrollTo('s8')" href="#">
+    <span class="sb-num">08</span>
+    <span class="sb-title">Quien piensa</span>
+    <span class="sb-badge b-p2">P2</span>
+  </a>
+  <a class="sb-item p2" onclick="scrollTo('s9')" href="#">
+    <span class="sb-num">09</span>
+    <span class="sb-title">Conclusión</span>
+    <span class="sb-badge b-p2">P2</span>
+  </a>
+  <div class="sb-divider"></div>
+  <span class="sb-label">Tiempo total</span>
+  <div style="padding:.4rem 1.2rem">
+    <div style="font-size:.78rem;color:var(--text2)">≈ 5 minutos</div>
+    <div style="font-size:.72rem;color:var(--text3);margin-top:.2rem">P1: ~3 min · P2: ~2 min</div>
+  </div>
+</div>
+
+<!-- ─── MAIN ─── -->
+<main class="main">
+
+<!-- ══ S1 ══ -->
+<div class="section-block" id="s1">
+  <div class="sec-header">
+    <span class="sec-num">01</span>
+    <span class="sec-title">Portada — Apertura</span>
+    <span class="sec-who who-p1">Persona 1</span>
+    <span class="sec-time">~45 seg</span>
+  </div>
+  <div class="timer-bar">
+    <span class="tbar-label">Empieza en</span>
+    <span style="font-size:.82rem;color:var(--text2);flex:1;padding-left:.8rem">Cuando todos estén en silencio y mirando la pantalla</span>
+    <span class="tbar-time">0:00</span>
+  </div>
+  <div class="speech p1">
+    <div class="speech-who c1">Persona 1 habla</div>
+    <p>"Buenas tardes. Antes de empezar, una pregunta rápida: ¿alguna vez sintieron que esta universidad los trata más como <em>clientes</em> que como estudiantes?"</p>
+    <p>"¿Que el conocimiento que les dan está diseñado para venderlo, no para liberarlos?"</p>
+  </div>
+  <div class="action"><span class="action-icon">&#9654;</span>Pausa breve — dejar que la pregunta aterrice. No seguir inmediatamente.</div>
+  <div class="speech p1">
+    <div class="speech-who c1">Persona 1 continúa</div>
+    <p>"Hoy les traemos un libro que lleva más de veinte años respondiendo exactamente eso. Se llama <em>La escuela no es una empresa</em>, del sociólogo francés Christian Laval. Y lo que vamos a ver es que lo que él describió en 2003... está pasando aquí, en esta aula, en este país, ahora mismo."</p>
+  </div>
+</div>
+
+<!-- ══ S2 ══ -->
+<div class="section-block" id="s2">
+  <div class="sec-header">
+    <span class="sec-num">02</span>
+    <span class="sec-title">Encuesta de apertura</span>
+    <span class="sec-who who-p1">Persona 1</span>
+    <span class="sec-time">~40 seg</span>
+  </div>
+  <div class="speech p1">
+    <div class="speech-who c1">Persona 1 habla</div>
+    <p>"Antes de seguir, vamos a hacer algo. En la pantalla tienen cuatro opciones. Quiero que voten: ¿qué es para ustedes la educación pública?"</p>
+  </div>
+  <div class="action"><span class="action-icon">&#9654;</span>Dar 30 segundos. Señalar la pantalla. Esperar en silencio — no llenar el silencio con palabras.</div>
+  <div class="speech p1">
+    <div class="speech-who c1">Persona 1 — con los resultados en pantalla</div>
+    <p>"Miren los resultados. Fíjense bien. Laval diría que el sistema neoliberal tiene una respuesta favorita: <em>la última</em>. La educación como producto. Como algo que se compra."</p>
+    <p>"Y ese cambio, que parece apenas de palabras... lo cambia absolutamente todo. Vamos a ver por qué."</p>
+  </div>
+</div>
+
+<!-- ══ S3 ══ -->
+<div class="section-block" id="s3">
+  <div class="sec-header">
+    <span class="sec-num">03</span>
+    <span class="sec-title">La tesis de Laval</span>
+    <span class="sec-who who-p1">Persona 1</span>
+    <span class="sec-time">~60 seg</span>
+  </div>
+  <div class="tip"><span class="tip-icon">&#9432;</span>Señalar la cita en pantalla cuando la menciones. Habla despacio en esta parte — es la más conceptual.</div>
+  <div class="speech p1">
+    <div class="speech-who c1">Persona 1 habla</div>
+    <p>"Laval tiene una tesis clara y contundente: la escuela neoliberal trata el conocimiento como si fuera una mercancía. No como un derecho. No como una herramienta de libertad. <em>Como un producto con precio.</em>"</p>
+    <p>"Antes, la escuela tenía un objetivo político: formar ciudadanos. Personas que pudieran pensar, cuestionar, participar. Hoy, ese objetivo fue reemplazado por uno económico: producir trabajadores rentables para el mercado."</p>
+    <p>"Y esto no ocurrió de la noche a la mañana. Miren la línea de tiempo. En los años 80, Reagan y Thatcher empezaron a meterle lógica de empresa a todo lo público. En los 90, el Banco Mundial y la OCDE lo convirtieron en política global. Y hoy lo vivimos en carne propia."</p>
+  </div>
+</div>
+
+<!-- ══ S4 ══ -->
+<div class="section-block" id="s4">
+  <div class="sec-header">
+    <span class="sec-num">04</span>
+    <span class="sec-title">Los tres incendios silenciosos</span>
+    <span class="sec-who who-p1">Persona 1</span>
+    <span class="sec-time">~50 seg</span>
+  </div>
+  <div class="tip"><span class="tip-icon">&#9432;</span>Señalar cada tarjeta en la pantalla al nombrarla. Haz una pausa pequeña entre cada una de las tres.</div>
+  <div class="speech p1">
+    <div class="speech-who c1">Persona 1 habla</div>
+    <p>"Laval identifica tres formas en que esta transformación destruye la escuela."</p>
+    <p>"El primero: <strong>desinstitucionalización</strong>. La escuela deja de ser estable, autónoma, sólida. Se vuelve flexible, adaptable, disponible. Como si fuera una empresa que tiene que reinventarse cada trimestre para sobrevivir."</p>
+    <p>"El segundo: <strong>desvalorización</strong>. Todo lo que no tiene precio de mercado se descarta como inútil. La filosofía, las humanidades, el pensamiento crítico, la historia. Si no te consigue empleo, no sirve."</p>
+    <p>"El tercero, y el más brutal: <strong>desintegración</strong>. La llamada 'libre elección' de escuela no libera a nadie. Los que tienen plata eligen mejor. Los que no, heredan las cenizas. Y así la desigualdad se reproduce, pero ahora con cara de libertad."</p>
+    <p>"Como dijo Gilles Deleuze, y Laval lo cita: <em>se nos quiere hacer creer en una reforma educativa, cuando se trata de una liquidación.</em>"</p>
+  </div>
+  <div class="transition-card">
+    <span class="tc-arrow">&#8594;</span>
+    <div class="tc-text"><strong>Transición a Persona 2:</strong> "Y con eso les entrego la palabra a mi compañero, que nos va a mostrar cómo este incendio se ve en el lenguaje, en los datos y en Colombia."</div>
+  </div>
+</div>
+
+<!-- ══ S5 ══ -->
+<div class="section-block" id="s5">
+  <div class="sec-header">
+    <span class="sec-num">05</span>
+    <span class="sec-title">El lenguaje que nos coloniza</span>
+    <span class="sec-who who-p2">Persona 2</span>
+    <span class="sec-time">~45 seg</span>
+  </div>
+  <div class="tip"><span class="tip-icon">&#9432;</span>Señalar el cuadro comparativo en pantalla. Habla con calma — deja que el contraste de las palabras haga el trabajo.</div>
+  <div class="speech p2">
+    <div class="speech-who c2">Persona 2 habla</div>
+    <p>"Gracias. Quiero que miren esa pantalla. Dos columnas. Misma realidad, dos idiomas distintos."</p>
+    <p>"Cuando alguien dice <em>'estudiante'</em>, y alguien más dice <em>'capital humano'</em>... no están describiendo lo mismo. Están imaginando sociedades distintas. El lenguaje del mercado no es neutral. Es un programa. Y ya está instalado en muchos de nosotros sin que lo hayamos elegido."</p>
+    <p>"Una pregunta rápida para el salón."</p>
+  </div>
+  <div class="action"><span class="action-icon">&#9654;</span>Activar el contador de manos en la pantalla. Esperar respuestas sin apurar. Comentar el resultado en voz alta.</div>
+  <div class="speech p2">
+    <div class="speech-who c2">Persona 2 — después de ver el resultado</div>
+    <p>"Exacto. Eso es el neoliberalismo educativo funcionando. No necesita decretos. Solo necesita que lo <em>repitamos</em>."</p>
+  </div>
+</div>
+
+<!-- ══ S6 ══ -->
+<div class="section-block" id="s6">
+  <div class="sec-header">
+    <span class="sec-num">06</span>
+    <span class="sec-title">El negocio de educar — datos</span>
+    <span class="sec-who who-p2">Persona 2</span>
+    <span class="sec-time">~50 seg</span>
+  </div>
+  <div class="tip"><span class="tip-icon">&#9432;</span>Baja el ritmo en los números — que el público los procese. Al llegar a Colombia, abre el panel desplegable en la pantalla.</div>
+  <div class="speech p2">
+    <div class="speech-who c2">Persona 2 habla</div>
+    <p>"Y si creen que esto es solo filosofía, vean los números."</p>
+    <p>"En Latinoamérica, el costo de la matrícula universitaria privada subió más del <em>180%</em> entre 1990 y 2020. El mercado global de educación en línea era de 6 mil millones de dólares cuando Laval escribió su libro. Hoy supera los <em>300 mil millones</em>. Y 79 países ya adoptaron políticas de 'libre elección de escuela' que, como vimos, terminan segregando."</p>
+    <p>"¿Y en Colombia?"</p>
+  </div>
+  <div class="action"><span class="action-icon">&#9654;</span>Abrir el panel desplegable de Colombia en la pantalla de ponencia.</div>
+  <div class="speech p2">
+    <div class="speech-who c2">Persona 2 continúa</div>
+    <p>"La Ley 30 de 1992 congeló el presupuesto de las universidades públicas. La UNAL, <em>esta universidad</em>, opera hoy con recursos reales por debajo de los que tenía en 1993. Eso no es descuido. Es política."</p>
+    <p>"Y el programa Ser Pilo Paga fue exactamente el modelo que Laval denuncia: en vez de fortalecer lo público, le dan subsidios a los pobres para que vayan a universidades privadas. <em>Privatización con cara de oportunidad.</em>"</p>
+  </div>
+</div>
+
+<!-- ══ S7 ══ -->
+<div class="section-block" id="s7">
+  <div class="sec-header">
+    <span class="sec-num">07</span>
+    <span class="sec-title">Reflexión colectiva — segunda encuesta</span>
+    <span class="sec-who who-p2">Persona 2</span>
+    <span class="sec-time">~35 seg</span>
+  </div>
+  <div class="speech p2">
+    <div class="speech-who c2">Persona 2 habla</div>
+    <p>"Segunda pregunta para ustedes. Esta es más personal."</p>
+  </div>
+  <div class="action"><span class="action-icon">&#9654;</span>Dar tiempo para votar. Ver los resultados. Comentarlos sin juzgar ninguna respuesta.</div>
+  <div class="speech p2">
+    <div class="speech-who c2">Persona 2 — con resultados en pantalla</div>
+    <p>"Laval no está en contra de que aprendamos habilidades técnicas. Está en contra de que sea lo <em>único</em> que importe."</p>
+    <p>"Cuando el mercado define todo lo que vale aprender, la filosofía, el arte, el pensamiento crítico... todo eso se vuelve prescindible. Y sin eso, ¿qué tipo de sociedad construimos? ¿Una sociedad de trabajadores eficientes... o una sociedad de <em>personas libres</em>?"</p>
+  </div>
+</div>
+
+<!-- ══ S8 ══ -->
+<div class="section-block" id="s8">
+  <div class="sec-header">
+    <span class="sec-num">08</span>
+    <span class="sec-title">Quien piensa no se vende</span>
+    <span class="sec-who who-p2">Persona 2</span>
+    <span class="sec-time">~30 seg</span>
+  </div>
+  <div class="speech p2">
+    <div class="speech-who c2">Persona 2 habla</div>
+    <p>"Laval no escribe desde la neutralidad. Escribe con convicción: el conocimiento tiene una dimensión ética que ningún precio puede comprar."</p>
+    <p>"Hay algo profundamente subversivo en estudiar historia para entender el presente. En aprender filosofía para cuestionar el orden. En formarse no 'para' algo, sino simplemente <em>para ser más libre</em>."</p>
+    <p>"Lo que el mercado teme no es la protesta. Lo que el mercado teme es la persona que piensa. Porque esa persona <em>no se vende fácil</em>."</p>
+  </div>
+</div>
+
+<!-- ══ S9 ══ -->
+<div class="section-block" id="s9">
+  <div class="sec-header">
+    <span class="sec-num">09</span>
+    <span class="sec-title">Conclusión — Cierre</span>
+    <span class="sec-who who-p2">Persona 2</span>
+    <span class="sec-time">~45 seg</span>
+  </div>
+  <div class="tip"><span class="tip-icon">&#9432;</span>Lee cada punto señalando la pantalla. Después del punto IV — pausa larga. Deja que el manifiesto aparezca y respire antes de decir "muchas gracias".</div>
+  <div class="speech p2">
+    <div class="speech-who c2">Persona 2 habla</div>
+    <p>"Entonces, ¿qué nos deja Laval?"</p>
+    <p>"Primero: <strong>nombrar es resistir.</strong> El neoliberalismo no llega con manifiesto. Llega disfrazado de modernización. El primer acto de resistencia es reconocerlo."</p>
+    <p>"Segundo: <strong>el conocimiento no es mercancía.</strong> Cuando se mide solo en plata, perdemos la posibilidad de pensar libres."</p>
+    <p>"Tercero: <strong>la segregación no es un error del sistema. Es el resultado esperado.</strong> El mercado educativo no falla cuando produce desigualdad. Eso es exactamente lo que hace."</p>
+    <p>"Cuarto: <strong>defender la universidad pública es un acto político.</strong> No solo estudiantil. Es decidir, juntos, qué sociedad queremos construir."</p>
+  </div>
+  <div class="action"><span class="action-icon">&#9654;</span>Pausa de 2 segundos. Dejar que el manifiesto en pantalla se vea. Luego el cierre final.</div>
+  <div class="speech p2">
+    <div class="speech-who c2">Persona 2 — cierre final</div>
+    <p>"La escuela no está en crisis. La escuela está siendo <em>transformada</em>. Y eso... lo decidimos nosotros."</p>
+    <p>"Muchas gracias."</p>
+  </div>
+</div>
+
+</main>
+
+<!-- ─── PROGRESS FOOTER ─── -->
+<div class="progress-foot" id="progFoot">
+  <span class="pf-label" id="pfLabel">01 / 09</span>
+  <div class="pf-bar"><div class="pf-fill" id="pfFill"></div></div>
+  <span class="pf-section" id="pfSection">Portada — Apertura</span>
+</div>
+
+<script>
+const sections=[
+  {id:'s1',title:'Portada — Apertura',who:'p1'},
+  {id:'s2',title:'Encuesta apertura',who:'p1'},
+  {id:'s3',title:'La tesis de Laval',who:'p1'},
+  {id:'s4',title:'Tres incendios silenciosos',who:'p1'},
+  {id:'s5',title:'El lenguaje que nos coloniza',who:'p2'},
+  {id:'s6',title:'El negocio de educar',who:'p2'},
+  {id:'s7',title:'Reflexión colectiva',who:'p2'},
+  {id:'s8',title:'Quien piensa no se vende',who:'p2'},
+  {id:'s9',title:'Conclusión — Cierre',who:'p2'},
+];
+
+function scrollTo(id){
+  const el=document.getElementById(id);
+  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('.sb-item').forEach((item,i)=>{
+    item.classList.toggle('active',sections[i]&&sections[i].id===id);
+  });
+  return false;
+}
+
+let currentFilter='all';
+function filterBy(who){
+  currentFilter=who;
+  document.getElementById('tab-p1').className='tb-section'+(who==='p1'?' p1-active':'');
+  document.getElementById('tab-p2').className='tb-section'+(who==='p2'?' p2-active':'');
+  document.getElementById('tab-all').className='tb-section'+(who==='all'?' active':'');
+  sections.forEach(s=>{
+    const el=document.getElementById(s.id);
+    if(!el)return;
+    if(who==='all'||s.who===who){el.style.display='';el.style.opacity='1';}
+    else{el.style.opacity='.25';}
+  });
+}
+
+let fontLevel=0;
+function changeFontSize(){
+  const body=document.body;
+  const btn=document.getElementById('btn-font');
+  body.classList.remove('font-lg','font-xl');
+  fontLevel=(fontLevel+1)%3;
+  if(fontLevel===1){body.classList.add('font-lg');btn.textContent='Aa+';btn.classList.add('on');}
+  else if(fontLevel===2){body.classList.add('font-xl');btn.textContent='Aa++';btn.classList.add('on');}
+  else{btn.textContent='Aa';btn.classList.remove('on');}
+}
+
+let focusOn=false;
+function toggleFocus(){
+  focusOn=!focusOn;
+  document.body.classList.toggle('focus-mode',focusOn);
+  document.getElementById('btn-focus').classList.toggle('on',focusOn);
+}
+
+let timerOn=false,timerVal=300,timerInterval=null;
+const timerEl=document.getElementById('timer');
+function toggleTimer(){
+  const btn=document.getElementById('btn-timer');
+  if(!timerOn){
+    timerOn=true;btn.textContent='⏸ Timer';btn.classList.add('on');
+    timerInterval=setInterval(()=>{
+      timerVal--;
+      const m=Math.floor(timerVal/60),s=timerVal%60;
+      timerEl.textContent=m+':'+(s<10?'0':'')+s;
+      if(timerVal<=60)timerEl.classList.add('warn');
+      if(timerVal<=0){clearInterval(timerInterval);timerEl.textContent='¡Tiempo!';}
+    },1000);
+  } else {
+    timerOn=false;clearInterval(timerInterval);
+    btn.textContent='▶ Timer';btn.classList.remove('on');
+    timerVal=300;timerEl.textContent='5:00';timerEl.classList.remove('warn');
+  }
+}
+
+const pfFill=document.getElementById('pfFill');
+const pfLabel=document.getElementById('pfLabel');
+const pfSection=document.getElementById('pfSection');
+const sbItems=document.querySelectorAll('.sb-item');
+
+function onScroll(){
+  const vH=window.innerHeight,tH=document.documentElement.scrollHeight-vH;
+  const pct=Math.round(window.scrollY/tH*100);
+  pfFill.style.width=pct+'%';
+  let cur=0;
+  sections.forEach((s,i)=>{
+    const el=document.getElementById(s.id);
+    if(el&&el.getBoundingClientRect().top<=vH*.45)cur=i;
+  });
+  pfLabel.textContent=(cur+1).toString().padStart(2,'0')+' / 09';
+  pfSection.textContent=sections[cur].title;
+  sbItems.forEach((item,i)=>{
+    item.classList.toggle('active',i===cur);
+  });
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+onScroll();
+</script>
+</body>
+</html>
